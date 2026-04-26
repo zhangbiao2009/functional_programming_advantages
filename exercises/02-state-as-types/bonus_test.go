@@ -20,7 +20,8 @@ import "testing"
 
 // Uncomment after refactoring.
 
-/*
+// Bonus tests: misuse is now a compile error, not a runtime error.
+
 func TestNewDesign_LifecycleHappyPath(t *testing.T) {
 	d := Draft{ID: "d1", Title: "T", Body: "B"}
 	d2 := d.Edit("B2")
@@ -48,8 +49,3 @@ func TestNewDesign_LifecycleHappyPath(t *testing.T) {
 //   a.Publish("...")   // <-- should be a compile error
 //
 // You should not be able to express illegal transitions.
-*/
-
-func TestBonusReady(t *testing.T) {
-	t.Skip("Refactor to Draft/Published/Archived types and uncomment bonus tests.")
-}

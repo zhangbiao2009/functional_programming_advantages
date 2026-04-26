@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"time"
 )
@@ -91,8 +92,6 @@ func main() {
 // --- The problem is that the functions below have to check the status ---
 // This is easy to forget and leads to runtime errors instead of compile errors.
 
-/*
-
 // Edit only makes sense for drafts. The check is easy to forget.
 func Edit(d *Document, newBody string) error {
 	if d.Status != StatusDraft {
@@ -130,6 +129,7 @@ func Render(d *Document) string {
 	return fmt.Sprintf("%s @ %s (status=%d)", d.Title, d.PublishURL, d.Status)
 }
 
+/*
 func main() {
 	d := &Document{ID: "d1", Title: "Hello", Body: "World", Status: StatusDraft}
 
