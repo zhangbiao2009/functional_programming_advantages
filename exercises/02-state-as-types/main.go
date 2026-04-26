@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 	"time"
 )
@@ -42,6 +41,57 @@ type Document struct {
 	ArchivedAt    time.Time
 	ArchiveReason string
 }
+
+type Draft struct {
+	ID, Title,
+	Body string
+}
+type Published struct {
+	ID, Title, Body, URL string
+	At                   time.Time
+}
+type Archived struct {
+	ID, Title, Body, Reason string
+	At                      time.Time
+}
+
+func (d Draft) Edit(newBody string) Draft {
+	return Draft{ID: d.ID, Title: d.Title, Body: newBody}
+}
+
+func (d Draft) Publish(url string) Published {
+	return Published{ID: d.ID, Title: d.Title, Body: d.Body, URL: url, At: time.Now()}
+}
+
+func (p Published) Render() string {
+	return fmt.Sprintf("%s @ %s (published at %s)", p.Title, p.URL, p.At)
+}
+
+func (p Published) Archive(reason string) Archived {
+	return Archived{ID: p.ID, Title: p.Title, Body: p.Body, Reason: reason, At: time.Now()}
+}
+
+func main() {
+	d := Draft{ID: "d1", Title: "Hello", Body: "World"}
+
+	d2 := d.Edit("Updated body")
+	p := d2.Publish("https://example.com/hello")
+	// p.Edit("sneaky update") // <-- compile error: Published has no Edit method
+
+	fmt.Println(p.Render())
+	a := p.Archive("outdated")
+	_ = a // avoid "declared and not used" error
+
+	// a.Edit("x")        // <-- compile error: Archived has no Edit method
+	// a.Publish("...")  // <-- compile error: Archived has no Publish method
+	//fmt.Println(a.Render())  // <-- compile error: Archived has no Render method
+
+}
+
+// --- The problem is that the functions below have to check the status ---
+// This is easy to forget and leads to runtime errors instead of compile errors.
+
+/*
 
 // Edit only makes sense for drafts. The check is easy to forget.
 func Edit(d *Document, newBody string) error {
@@ -94,3 +144,4 @@ func main() {
 
 	fmt.Println(Render(d))
 }
+*/

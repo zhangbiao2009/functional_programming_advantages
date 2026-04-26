@@ -58,22 +58,30 @@ func CalculateAndCharge(db *fakeDB, mailer *fakeMailer, userID string, amount fl
 		return err
 	}
 
-	// Business logic mixed with I/O
-	fee := 0.0
-	if !u.IsVIP && amount > 1000 {
-		fee = amount * 0.02
+	newBalance, fee, err := CalculateCharge(*u, amount)
+	if err != nil {
+		return err
 	}
-	total := amount + fee
-	if u.Balance < total {
-		return errors.New("insufficient funds")
-	}
-	u.Balance -= total
+	u.Balance = newBalance
 
 	if err := db.Save(u); err != nil {
 		return err
 	}
 	mailer.Send(u.Email, fmt.Sprintf("Charged %.2f (fee %.2f)", amount, fee))
 	return nil
+}
+
+func CalculateCharge(u User, amount float64) (newBalance float64, fee float64, err error) {
+	if !u.IsVIP && amount > 1000 {
+		fee = amount * 0.02
+	}
+	total := amount + fee
+	if u.Balance < total {
+		return 0, 0, errors.New("insufficient funds")
+	}
+	newBalance = u.Balance - total
+
+	return newBalance, fee, nil
 }
 
 func main() {
