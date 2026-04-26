@@ -1,37 +1,10 @@
 package main
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
-// Bonus tests document the target API:
-//
-//   type InactiveUser struct {
-//       ID, Email, ActivationCode string
-//       CodeExpiresAt             time.Time
-//       Banned                    bool
-//   }
-//
-//   type ActiveUser struct {
-//       ID, Email      string
-//       InitialBalance float64
-//       ActivatedAt    time.Time
-//   }
-//
-//   func Activate(u InactiveUser, code string, now time.Time) (ActiveUser, error)
-//
-// Rules:
-//   1. u.Banned                       -> error
-//   2. u.Email empty / no "@"         -> error
-//   3. code != u.ActivationCode       -> error
-//   4. now.After(u.CodeExpiresAt)     -> error
-//   5. all good                       -> ActiveUser{..., ActivatedAt: now, InitialBalance: 0}
-//
-// Notice: Activate takes an InactiveUser by VALUE, not pointer. It
-// returns a new ActiveUser. There is no way to call Activate on an
-// already-active user — the type doesn't have that method.
-
-// Uncomment after refactoring.
-
-/*
 func TestActivate_HappyPath(t *testing.T) {
 	now := time.Now()
 	u := InactiveUser{
@@ -45,7 +18,7 @@ func TestActivate_HappyPath(t *testing.T) {
 	if a.ID != "u1" || a.Email != "alice@x.com" {
 		t.Errorf("active user = %+v", a)
 	}
-	if a.ActivatedAt != now {
+	if !a.ActivatedAt.Equal(now) {
 		t.Errorf("ActivatedAt not set")
 	}
 }
@@ -80,9 +53,4 @@ func TestActivate_RejectsExpired(t *testing.T) {
 	if _, err := Activate(u, "ABC", now); err == nil {
 		t.Error("expected error for expired code")
 	}
-}
-*/
-
-func TestBonusReady(t *testing.T) {
-	t.Skip("Introduce InactiveUser/ActiveUser types and rewrite Activate, then uncomment bonus.")
 }

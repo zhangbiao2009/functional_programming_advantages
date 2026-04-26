@@ -46,7 +46,7 @@ func SeniorEngineerEmails(emps []Employee) []string {
 	return result
 }
 
-func Filter [T any](xs []T, pred func(T) bool) []T {
+func Filter[T any](xs []T, pred func(T) bool) []T {
 	var result []T
 	for _, x := range xs {
 		if pred(x) {
@@ -56,7 +56,7 @@ func Filter [T any](xs []T, pred func(T) bool) []T {
 	return result
 }
 
-func Map[T, U any] (xs []T, f func(T) U) []U {
+func Map[T, U any](xs []T, f func(T) U) []U {
 	var result []U
 	for _, x := range xs {
 		result = append(result, f(x))
@@ -117,10 +117,9 @@ func main() {
 		{Name: "Eve Park", Department: "Engineering", Salary: 130000, Active: true, StartYear: 2022},
 		{Name: "Frank Yi", Department: "Engineering", Salary: 140000, Active: true, StartYear: 2019},
 	}
-	res := Filter(emps, IsActive)
-	res = Filter(res, InDept("Engineering"))
-	res = Filter(res, StartedBefore(2020))
-	res = Filter(res, EarnsAtLeast(100000))
-	emails := Map(res, ToEmail)
+	activeEngineers := Filter(Filter(emps, IsActive), InDept("Engineering"))
+	activeEngineers = Filter(activeEngineers, StartedBefore(2020))
+	activeEngineers = Filter(activeEngineers, EarnsAtLeast(100000))
+	emails := Map(activeEngineers, ToEmail)
 	fmt.Println(emails) // [alice.smith@company.com frank.yi@company.com]
 }

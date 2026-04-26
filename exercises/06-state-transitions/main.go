@@ -1,60 +1,61 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 )
 
-// --- The problem ---
-//
-// User has many fields. Activate is a single boolean flip:
-//
-//   func Activate(u *User) { u.Active = true }
-//
-// In the real world, "activating" a user is a transition with rules:
-//
-//   - Email must be present and look like an email
-//   - Activation code must match what was issued
-//   - Code must not be expired
-//   - InitialBalance, ActivatedAt must be set atomically
-//   - You should NOT be able to activate someone who is banned
-//
-// Right now those rules are scattered across the codebase. Half are
-// missing. The function returns no error, so callers can't react to
-// failure either.
-//
-// EXERCISE:
-//   Refactor to a clean state transition: Inactive -> Active is a
-//   *total* function once preconditions are checked. Use distinct types
-//   so callers cannot pass an already-active user to Activate.
-
-type User struct {
+// Activate transitions an InactiveUser to an ActiveUser if all
+// preconditions hold. It is a pure function — no I/O, and `now` is
+// injected so expiry is testable.
+type InactiveUser struct {
 	ID             string
 	Email          string
-	Active         bool
-	Banned         bool
 	ActivationCode string
 	CodeExpiresAt  time.Time
+	Banned         bool
+}
+
+type ActiveUser struct {
+	ID             string
+	Email          string
 	InitialBalance float64
 	ActivatedAt    time.Time
 }
 
-// Loose, error-prone version. Notice everything it gets wrong.
-func Activate(u *User, code string) {
-	u.Active = true
+func Activate(u InactiveUser, code string, now time.Time) (ActiveUser, error) {
+	if u.Banned {
+		return ActiveUser{}, errors.New("user is banned")
+	}
+	if !strings.Contains(u.Email, "@") {
+		return ActiveUser{}, errors.New("invalid email")
+	}
+	if code != u.ActivationCode {
+		return ActiveUser{}, errors.New("invalid activation code")
+	}
+	if now.After(u.CodeExpiresAt) {
+		return ActiveUser{}, errors.New("activation code expired")
+	}
+	return ActiveUser{
+		ID:             u.ID,
+		Email:          u.Email,
+		InitialBalance: 0,
+		ActivatedAt:    now,
+	}, nil
 }
 
 func main() {
-	u := &User{
+	u := InactiveUser{
 		ID:             "u1",
 		Email:          "alice@example.com",
 		ActivationCode: "ABC123",
 		CodeExpiresAt:  time.Now().Add(24 * time.Hour),
 	}
-	Activate(u, "WRONG_CODE") // succeeds, despite wrong code
-	fmt.Printf("user active: %v (BUG: should have failed validation)\n", u.Active)
-
-	// Unused so it isn't dropped by `go vet`.
-	_ = strings.Contains
+	if a, err := Activate(u, "WRONG_CODE", time.Now()); err != nil {
+		fmt.Printf("activation failed as expected: %v\n", err)
+	} else {
+		fmt.Printf("unexpected success: %+v\n", a)
+	}
 }
