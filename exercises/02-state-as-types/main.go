@@ -75,8 +75,8 @@ func (p Published) Archive(reason string) Archived {
 func main() {
 	d := Draft{ID: "d1", Title: "Hello", Body: "World"}
 
-	d2 := d.Edit("Updated body")
-	p := d2.Publish("https://example.com/hello")
+	d = d.Edit("Updated body")
+	p := d.Publish("https://example.com/hello")
 	// p.Edit("sneaky update") // <-- compile error: Published has no Edit method
 
 	fmt.Println(p.Render())
