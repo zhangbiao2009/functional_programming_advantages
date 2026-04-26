@@ -24,7 +24,8 @@ import "testing"
 
 // Uncomment after refactoring.
 
-/*
+// Bonus tests: predicates are reusable; pipeline composes via Map.
+
 func TestPredicatesAreReusable(t *testing.T) {
 	emps := sampleEmployees()
 
@@ -47,9 +48,4 @@ func TestComposesViaMap(t *testing.T) {
 	if len(names) != 5 {
 		t.Errorf("expected 5 active names, got %d", len(names))
 	}
-}
-*/
-
-func TestBonusReady(t *testing.T) {
-	t.Skip("Add Filter/Map + named predicates, then uncomment bonus tests.")
 }

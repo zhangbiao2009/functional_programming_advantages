@@ -46,6 +46,68 @@ func SeniorEngineerEmails(emps []Employee) []string {
 	return result
 }
 
+func Filter [T any](xs []T, pred func(T) bool) []T {
+	var result []T
+	for _, x := range xs {
+		if pred(x) {
+			result = append(result, x)
+		}
+	}
+	return result
+}
+
+func Map[T, U any] (xs []T, f func(T) U) []U {
+	var result []U
+	for _, x := range xs {
+		result = append(result, f(x))
+	}
+	return result
+}
+
+func FilterEmployees(emps []Employee, pred func(Employee) bool) []Employee {
+	var result []Employee
+	for _, e := range emps {
+		if pred(e) {
+			result = append(result, e)
+		}
+	}
+	return result
+}
+
+func MapToStrings(emps []Employee, f func(Employee) string) []string {
+	var result []string
+	for _, e := range emps {
+		result = append(result, f(e))
+	}
+	return result
+}
+
+func IsActive(e Employee) bool {
+	return e.Active
+}
+func InDept(name string) func(Employee) bool {
+	return func(e Employee) bool {
+		return e.Department == name
+	}
+}
+
+func StartedBefore(year int) func(Employee) bool {
+	return func(e Employee) bool {
+		return e.StartYear < year
+	}
+}
+func EarnsAtLeast(amount float64) func(Employee) bool {
+	return func(e Employee) bool {
+		return e.Salary > amount
+	}
+}
+
+func ToEmail(e Employee) string {
+	email := strings.ToLower(e.Name) + "@company.com"
+	email = strings.ReplaceAll(email, " ", ".")
+	return email
+}
+
 func main() {
 	emps := []Employee{
 		{Name: "Alice Smith", Department: "Engineering", Salary: 150000, Active: true, StartYear: 2018},
@@ -55,5 +117,10 @@ func main() {
 		{Name: "Eve Park", Department: "Engineering", Salary: 130000, Active: true, StartYear: 2022},
 		{Name: "Frank Yi", Department: "Engineering", Salary: 140000, Active: true, StartYear: 2019},
 	}
-	fmt.Println(SeniorEngineerEmails(emps)) // [alice.smith@company.com frank.yi@company.com]
+	res := Filter(emps, IsActive)
+	res = Filter(res, InDept("Engineering"))
+	res = Filter(res, StartedBefore(2020))
+	res = Filter(res, EarnsAtLeast(100000))
+	emails := Map(res, ToEmail)
+	fmt.Println(emails) // [alice.smith@company.com frank.yi@company.com]
 }
