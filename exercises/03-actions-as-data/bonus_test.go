@@ -19,7 +19,8 @@ import "testing"
 
 // Uncomment after refactoring.
 
-/*
+// Bonus tests: actions as pure data, dry-run preview, deterministic decisions.
+
 func TestDecidePromotions_DryRun(t *testing.T) {
 	// We can preview what would happen without ANY infrastructure.
 	actions := DecidePromotions(Order{ID: "o1", UserID: "u1", Email: "a@b.com", Total: 600, IsFirst: true})
@@ -53,9 +54,4 @@ func TestDecidePromotions_NoSideEffects(t *testing.T) {
 	if len(a1) != len(a2) {
 		t.Errorf("non-deterministic: %d vs %d actions", len(a1), len(a2))
 	}
-}
-*/
-
-func TestBonusReady(t *testing.T) {
-	t.Skip("Introduce Action types + DecidePromotions + Execute, then uncomment bonus tests.")
 }
